@@ -191,6 +191,8 @@ type Content struct {
 	Description string
 	Date        string
 	Og          OpenGraph
+	// LatestMonth is the newest month that has a nippo, for the archive link
+	LatestMonth model.CalenderYearMonth
 	Content     template.HTML
 }
 
@@ -200,7 +202,25 @@ type Archive struct {
 	Description string
 	Date        string
 	Og          OpenGraph
-	Calender    *model.Calender
+	// LatestMonth is the newest month that has a nippo, for the archive link
+	LatestMonth model.CalenderYearMonth
+	// PrevMonth and NextMonth are the adjacent months that have a nippo.
+	// They are nil when there is no such month.
+	PrevMonth *model.CalenderYearMonth
+	NextMonth *model.CalenderYearMonth
+	Calender  *model.Calender
+}
+
+// latestMonth returns the newest month that has a nippo
+func latestMonth(nippoList []model.Nippo) (model.CalenderYearMonth, error) {
+	months, err := model.NewCalenderYearMonths(nippoList)
+	if err != nil {
+		return model.CalenderYearMonth{}, err
+	}
+	if len(months) == 0 {
+		return model.CalenderYearMonth{}, fmt.Errorf("no nippo found")
+	}
+	return months[len(months)-1], nil
 }
 
 func (u *buildCommandInteractor) buildIndexPage() error {
@@ -223,6 +243,10 @@ func (u *buildCommandInteractor) buildIndexPage() error {
 	if err != nil {
 		return err
 	}
+	latest, err := latestMonth(nippoList)
+	if err != nil {
+		return err
+	}
 	err = u.templateService.SaveTo(filepath.Join(outputDir, "index.html"), "index", Content{
 		Url:         siteUrl + "/",
 		Date:        nippo.Date.TitleString(),
@@ -233,7 +257,8 @@ func (u *buildCommandInteractor) buildIndexPage() error {
 			Description: "ɯ̹t͡ɕʲi's daily reports.",
 			ImageUrl:    siteUrl + "/nippo_ogp.png",
 		},
-		Content: template.HTML(nippoHtml),
+		LatestMonth: latest,
+		Content:     template.HTML(nippoHtml),
 	})
 	return err
 }
@@ -251,6 +276,13 @@ func (u *buildCommandInteractor) buildNippoPage() error {
 		return err
 	}
 	siteUrl, err := getSiteUrl()
+	if err != nil {
+		return err
+	}
+	if len(nippoList) == 0 {
+		return nil
+	}
+	latest, err := latestMonth(nippoList)
 	if err != nil {
 		return err
 	}
@@ -272,7 +304,8 @@ func (u *buildCommandInteractor) buildNippoPage() error {
 				Description: "ɯ̹t͡ɕʲi's daily report for " + nippo.Date.FileString() + ".",
 				ImageUrl:    siteUrl + "/nippo_ogp.png",
 			},
-			Content: template.HTML(nippoHtml),
+			LatestMonth: latest,
+			Content:     template.HTML(nippoHtml),
 		})
 		if err != nil {
 			return err
@@ -293,20 +326,22 @@ func (u *buildCommandInteractor) buildArchivePage() error {
 	if err != nil {
 		return err
 	}
-	var monthMap = map[string]bool{}
-	for _, nippo := range nippoList {
-		month := nippo.Date.FileString()[:7]
-		monthMap[month] = true
+	months, err := model.NewCalenderYearMonths(nippoList)
+	if err != nil {
+		return err
 	}
 
 	siteUrl, err := getSiteUrl()
 	if err != nil {
 		return err
 	}
-	for key := range monthMap {
-		month, err := model.NewCalenderYearMonth(key)
-		if err != nil {
-			return err
+	for i, month := range months {
+		var prev, next *model.CalenderYearMonth
+		if i > 0 {
+			prev = &months[i-1]
+		}
+		if i < len(months)-1 {
+			next = &months[i+1]
 		}
 
 		calender, err := model.NewCalender(month, nippoList)
@@ -327,7 +362,10 @@ func (u *buildCommandInteractor) buildArchivePage() error {
 				Description: "ɯ̹t͡ɕʲi's daily reports for " + calender.YearMonth.FileString() + ".",
 				ImageUrl:    siteUrl + "/nippo_ogp.png",
 			},
-			Calender: calender,
+			LatestMonth: months[len(months)-1],
+			PrevMonth:   prev,
+			NextMonth:   next,
+			Calender:    calender,
 		})
 		if err != nil {
 			return err

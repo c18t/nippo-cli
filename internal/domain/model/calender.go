@@ -2,6 +2,7 @@ package model
 
 import (
 	"fmt"
+	"sort"
 	"time"
 )
 
@@ -60,6 +61,28 @@ func NewCalenderYearMonth(fileName string) (CalenderYearMonth, error) {
 	ym.Year = month.Year()
 	ym.Month = month.Month()
 	return ym, nil
+}
+
+// NewCalenderYearMonths returns the distinct months that have at least one
+// nippo, in ascending order.
+func NewCalenderYearMonths(nippoList []Nippo) ([]CalenderYearMonth, error) {
+	seen := map[string]bool{}
+	months := []CalenderYearMonth{}
+	for _, nippo := range nippoList {
+		ym, err := NewCalenderYearMonth(nippo.Date.FileString())
+		if err != nil {
+			return nil, err
+		}
+		if seen[ym.PathString()] {
+			continue
+		}
+		seen[ym.PathString()] = true
+		months = append(months, ym)
+	}
+	sort.Slice(months, func(i, j int) bool {
+		return months[i].t.Before(months[j].t)
+	})
+	return months, nil
 }
 
 func (ym CalenderYearMonth) String() string {
