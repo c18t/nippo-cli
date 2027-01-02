@@ -16,6 +16,14 @@ const (
 	IconNoChange = "○"
 )
 
+type FormatSummary struct {
+	UpdatedFiles []FileInfo
+	FailedFiles  []FileInfo
+	Unchanged    int
+	Remaining    int
+	Cancelled    bool
+}
+
 type FormatCommandPresenter interface {
 	Progress(output *port.FormatCommandUseCaseOutputData)
 	StopProgress()
@@ -25,7 +33,7 @@ type FormatCommandPresenter interface {
 	UpdateFormatProgress(output *port.FormatCommandUseCaseOutputData)
 	StopFormatProgress()
 	IsFormatCancelled() bool
-	Summary(successCount, noChangeCount, failedCount int, updatedFiles, failedFiles []FileInfo)
+	Summary(summary FormatSummary)
 }
 
 type formatCommandPresenter struct {
@@ -84,11 +92,11 @@ func (p *formatCommandPresenter) IsFormatCancelled() bool {
 	return p.formatProgressCtl.IsCancelled()
 }
 
-func (p *formatCommandPresenter) Summary(successCount, noChangeCount, failedCount int, updatedFiles, failedFiles []FileInfo) {
-	if len(updatedFiles) > 0 {
+func (p *formatCommandPresenter) Summary(summary FormatSummary) {
+	if len(summary.UpdatedFiles) > 0 {
 		tui.Println("")
 		tui.Println(tui.SuccessStyle.Render("Updated files:"))
-		for _, f := range updatedFiles {
+		for _, f := range summary.UpdatedFiles {
 			tui.Println(fmt.Sprintf("  %s %s (%s)",
 				tui.SuccessStyle.Render(IconSuccess),
 				f.Name,
@@ -97,10 +105,10 @@ func (p *formatCommandPresenter) Summary(successCount, noChangeCount, failedCoun
 		}
 	}
 
-	if len(failedFiles) > 0 {
+	if len(summary.FailedFiles) > 0 {
 		tui.Println("")
 		tui.Println(tui.ErrorStyle.Render("Failed files:"))
-		for _, f := range failedFiles {
+		for _, f := range summary.FailedFiles {
 			tui.Println(fmt.Sprintf("  %s %s (%s)",
 				tui.ErrorStyle.Render(IconFailed),
 				f.Name,
@@ -110,11 +118,19 @@ func (p *formatCommandPresenter) Summary(successCount, noChangeCount, failedCoun
 	}
 
 	tui.Println("")
-	tui.Println(fmt.Sprintf("Format complete: %s updated, %s unchanged, %s failed",
-		tui.SuccessStyle.Render(fmt.Sprintf("%d", successCount)),
-		tui.DimStyle.Render(fmt.Sprintf("%d", noChangeCount)),
-		tui.ErrorStyle.Render(fmt.Sprintf("%d", failedCount)),
-	))
+	tui.Println(summary.resultLine())
+}
+
+func (s FormatSummary) resultLine() string {
+	counts := fmt.Sprintf("%s updated, %s unchanged, %s failed",
+		tui.SuccessStyle.Render(fmt.Sprintf("%d", len(s.UpdatedFiles))),
+		tui.DimStyle.Render(fmt.Sprintf("%d", s.Unchanged)),
+		tui.ErrorStyle.Render(fmt.Sprintf("%d", len(s.FailedFiles))),
+	)
+	if s.Cancelled {
+		return fmt.Sprintf("Format cancelled: %s, %d remaining", counts, s.Remaining)
+	}
+	return "Format complete: " + counts
 }
 
 // convertStatus converts port.FormatFileStatus to tui.FormatFileStatus
