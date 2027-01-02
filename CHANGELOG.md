@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.16.9](https://github.com/c18t/nippo-cli/compare/v0.16.8...v0.16.9) - 2027-01-02
+
+- build: fix task sources and outputs in mise.toml by @c18t in https://github.com/c18t/nippo-cli/pull/154
+
 ## [v0.16.8](https://github.com/c18t/nippo-cli/compare/v0.16.7...v0.16.8) - 2027-01-02
 
 - fix(setup): port toolchain and worktree fixes from boilerplate-go-cli by @c18t in https://github.com/c18t/nippo-cli/pull/139
