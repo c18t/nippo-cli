@@ -203,7 +203,7 @@ func (g *driveFileProvider) queryBuilder(param *repository.QueryListParam) strin
 		if sb.Len() > 0 {
 			sb.WriteString(" and ")
 		}
-		sb.WriteString(fmt.Sprintf("parents in %s", parentValue))
+		fmt.Fprintf(&sb, "parents in %s", parentValue)
 	}
 	folderQuery = sb.String()
 
@@ -212,7 +212,7 @@ func (g *driveFileProvider) queryBuilder(param *repository.QueryListParam) strin
 		if sb.Len() > 0 {
 			sb.WriteString(" and ")
 		}
-		sb.WriteString(fmt.Sprintf("parents in %s", parentValue))
+		fmt.Fprintf(&sb, "parents in %s", parentValue)
 	}
 	if len(param.FileExtensions) != 0 {
 		var exts = make([]string, len(param.FileExtensions))
@@ -223,7 +223,7 @@ func (g *driveFileProvider) queryBuilder(param *repository.QueryListParam) strin
 		if sb.Len() > 0 {
 			sb.WriteString(" and ")
 		}
-		sb.WriteString(fmt.Sprintf("fileExtension in %s", extValue))
+		fmt.Fprintf(&sb, "fileExtension in %s", extValue)
 	}
 	if !param.UpdatedAt.IsZero() {
 		modifiedTimeQuery := fmt.Sprintf("modifiedTime >= '%v'", NewDriveFileTimestamp(param.UpdatedAt))

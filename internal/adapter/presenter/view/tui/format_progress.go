@@ -233,21 +233,19 @@ func (m formatProgressModel) View() string {
 	}
 
 	elapsed := m.elapsed.Truncate(time.Second)
-	b.WriteString(fmt.Sprintf("\n  %s %d/%d files %s%s\n",
+	fmt.Fprintf(&b, "\n  %s %d/%d files %s%s\n",
 		m.progress.ViewAs(percent),
 		m.processed,
 		m.totalFiles,
 		DimStyle.Render(fmt.Sprintf("(%s)", elapsed)),
-		statusSuffix,
-	))
+		statusSuffix)
 
 	// Current file with spinner (only when not quitting)
 	if !m.quitting && m.currentFile != "" {
-		b.WriteString(fmt.Sprintf("\n  %s %s (%s)\n",
+		fmt.Fprintf(&b, "\n  %s %s (%s)\n",
 			m.spinner.View(),
 			InfoStyle.Render(m.currentFile),
-			DimStyle.Render(m.currentFileId),
-		))
+			DimStyle.Render(m.currentFileId))
 	}
 
 	// List of processed files

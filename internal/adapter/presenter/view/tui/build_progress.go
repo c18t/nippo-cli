@@ -210,32 +210,29 @@ func (m buildProgressModel) View() string {
 	}
 
 	elapsed := m.elapsed.Truncate(time.Second)
-	b.WriteString(fmt.Sprintf("\n  %s %d/%d files %s%s\n",
+	fmt.Fprintf(&b, "\n  %s %d/%d files %s%s\n",
 		m.progress.ViewAs(percent),
 		m.processed,
 		m.totalFiles,
 		DimStyle.Render(fmt.Sprintf("(%s)", elapsed)),
-		statusSuffix,
-	))
+		statusSuffix)
 
 	// Current file with spinner (only when not quitting)
 	if !m.quitting && m.currentFile.name != "" {
-		b.WriteString(fmt.Sprintf("\n  %s %s (%s)\n",
+		fmt.Fprintf(&b, "\n  %s %s (%s)\n",
 			m.spinner.View(),
 			InfoStyle.Render(m.currentFile.name),
-			DimStyle.Render(m.currentFile.id),
-		))
+			DimStyle.Render(m.currentFile.id))
 	}
 
 	// List of processed files
 	if len(m.processedFiles) > 0 {
 		b.WriteString("\n" + DimStyle.Render("  Recently processed:") + "\n")
 		for _, file := range m.processedFiles {
-			b.WriteString(fmt.Sprintf("    %s %s (%s)\n",
+			fmt.Fprintf(&b, "    %s %s (%s)\n",
 				SuccessStyle.Render("✓"),
 				DimStyle.Render(file.name),
-				DimStyle.Render(file.id),
-			))
+				DimStyle.Render(file.id))
 		}
 	}
 

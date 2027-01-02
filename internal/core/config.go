@@ -264,7 +264,7 @@ func (c *Config) configFieldMap(cMap map[string]any, i interface{}, prefex strin
 					return nil, fmt.Errorf("encoding a nil interface is not supported")
 				}
 				cMap, err = c.configFieldMap(cMap, v.Field(i).Elem(), prefix)
-			case reflect.Ptr:
+			case reflect.Pointer:
 				var el reflect.Value
 				if v.IsNil() {
 					el = reflect.Zero(v.Type().Elem())
