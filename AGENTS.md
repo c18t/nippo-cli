@@ -116,6 +116,10 @@ This validates Markdown formatting and ensures documentation consistency.
 pre-commit run --all-files  # Run all linters and formatters
 ```
 
+The golangci-lint hooks check and format all Go code, not only the lines you
+changed. They fix what they can, so review and stage their changes. If an update
+of golangci-lint reports code you did not touch, fix it together with the update.
+
 **Release:**
 
 ```bash
