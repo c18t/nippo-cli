@@ -1,7 +1,9 @@
 package interactor_test
 
 import (
+	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -110,6 +112,7 @@ type mockAuthPresenter struct {
 	progressCalled bool
 	completeCalled bool
 	suspendCalled  bool
+	suspendErr     error
 	cancelled      bool
 }
 
@@ -125,6 +128,7 @@ func (m *mockAuthPresenter) Complete(output *port.AuthUseCaseOutputData) {
 
 func (m *mockAuthPresenter) Suspend(err error) {
 	m.suspendCalled = true
+	m.suspendErr = err
 }
 
 func (m *mockAuthPresenter) IsCancelled() bool {
@@ -1512,6 +1516,38 @@ func TestAuthInteractor_Handle_InvalidCredentials(t *testing.T) {
 
 	if !mockPres.suspendCalled {
 		t.Error("Suspend() should be called when credentials.json is invalid")
+	}
+}
+
+// Test that the reason is reported when the callback server cannot start
+func TestAuthInteractor_Handle_CallbackServerError(t *testing.T) {
+	// Hold every callback port. If one were free, the command would open a browser.
+	for p := 21660; p <= 21669; p++ {
+		l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", p))
+		if err != nil {
+			t.Skipf("cannot hold port %d: %v", p, err)
+		}
+		defer func() { _ = l.Close() }()
+	}
+
+	env := core.SetupTestEnv(t)
+	defer env.Cleanup()
+	env.CreateCredentialsFile(t, `{"installed":{"client_id":"test","redirect_uris":["http://localhost"]}}`)
+
+	mockPres := &mockAuthPresenter{}
+	injector := inject.NewTestInjector(&inject.TestBasePackageOptions{
+		AuthPresenter: mockPres,
+	})
+
+	i, _ := interactor.NewAuthInteractor(injector)
+	i.Handle(&port.AuthUseCaseInputData{})
+
+	var opErr *net.OpError
+	if !errors.As(mockPres.suspendErr, &opErr) {
+		t.Fatalf("Suspend() error = %v, want the listen error included", mockPres.suspendErr)
+	}
+	if got := opErr.Addr.String(); got != "127.0.0.1:21669" {
+		t.Errorf("reported address = %s, want the last port tried", got)
 	}
 }
 

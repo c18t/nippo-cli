@@ -358,12 +358,12 @@ func UpdateFrontMatter(content []byte, created, updated time.Time, replaceNow bo
 
 	// Write created field first (if present)
 	if val, ok := fm.Raw["created"]; ok {
-		buf.WriteString(fmt.Sprintf("created: %s\n", formatTimeValue(val)))
+		fmt.Fprintf(&buf, "created: %s\n", formatTimeValue(val))
 	}
 
 	// Write updated field second (if present)
 	if val, ok := fm.Raw["updated"]; ok {
-		buf.WriteString(fmt.Sprintf("updated: %s\n", formatTimeValue(val)))
+		fmt.Fprintf(&buf, "updated: %s\n", formatTimeValue(val))
 	}
 
 	// Write other fields using yaml.Marshal

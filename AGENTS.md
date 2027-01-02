@@ -116,6 +116,18 @@ This validates Markdown formatting and ensures documentation consistency.
 pre-commit run --all-files  # Run all linters and formatters
 ```
 
+The golangci-lint hooks check and format all Go code, not only the lines you
+changed. They fix what they can, so review and stage their changes. If an update
+of golangci-lint reports code you did not touch, fix it together with the update.
+
+The hooks do not run for a commit without Go files, so run
+`pre-commit run --all-files` after you update golangci-lint. To lint all Go code,
+use the hook, because the golangci-lint from mise can be a different version:
+
+```bash
+pre-commit run golangci-lint-full --all-files
+```
+
 **Release:**
 
 ```bash

@@ -14,7 +14,7 @@ import (
 )
 
 type formatCommandInteractor struct {
-	remoteNippoQuery repository.RemoteNippoQuery     `do:""`
+	remoteNippoQuery repository.RemoteNippoQuery      `do:""`
 	presenter        presenter.FormatCommandPresenter `do:""`
 }
 

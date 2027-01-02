@@ -227,10 +227,11 @@ func (u *authInteractor) getTokenFromWeb(config *oauth2.Config, output *port.Aut
 
 		// Check if server started successfully
 		select {
-		case <-errChan:
-			// Port is in use, try next one
+		case err := <-errChan:
+			// Usually the port is in use, so try the next one. Report the last
+			// error, because the cause can be something else.
 			if i == maxAttempts-1 {
-				return nil, fmt.Errorf("unable to start callback server: all ports (21660-21669) are in use")
+				return nil, fmt.Errorf("unable to start callback server on any port (21660-21669): %w", err)
 			}
 			continue
 		default:

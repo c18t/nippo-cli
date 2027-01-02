@@ -18,9 +18,9 @@ type FormatCommandUseCaseInputData struct {
 type FormatFileStatus int
 
 const (
-	FormatFileStatusSuccess   FormatFileStatus = iota // Successfully updated
-	FormatFileStatusNoChange                          // No changes needed
-	FormatFileStatusFailed                            // Failed to process/upload
+	FormatFileStatusSuccess  FormatFileStatus = iota // Successfully updated
+	FormatFileStatusNoChange                         // No changes needed
+	FormatFileStatusFailed                           // Failed to process/upload
 )
 
 type FormatCommandUseCaseOutputData struct {

@@ -11,16 +11,16 @@ import (
 
 // Mock for ConsolePresenter
 type mockConsolePresenter struct {
-	progressMessage   string
-	completeMessage   string
-	warningErr        error
-	suspendErr        error
-	cancelledReturns  bool
-	progressCalled    bool
+	progressMessage    string
+	completeMessage    string
+	warningErr         error
+	suspendErr         error
+	cancelledReturns   bool
+	progressCalled     bool
 	stopProgressCalled bool
-	completeCalled    bool
-	warningCalled     bool
-	suspendCalled     bool
+	completeCalled     bool
+	warningCalled      bool
+	suspendCalled      bool
 }
 
 func (m *mockConsolePresenter) Progress(message string) {

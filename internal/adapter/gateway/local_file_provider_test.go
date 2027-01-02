@@ -43,10 +43,10 @@ func TestLocalFileProvider_List(t *testing.T) {
 	provider := &localFileProvider{}
 
 	tests := []struct {
-		name           string
-		param          *repository.QueryListParam
-		expectedCount  int
-		expectErr      bool
+		name          string
+		param         *repository.QueryListParam
+		expectedCount int
+		expectErr     bool
 	}{
 		{
 			name: "list all files",
