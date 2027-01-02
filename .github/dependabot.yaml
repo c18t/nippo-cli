@@ -19,6 +19,15 @@ updates:
       github-actions:
         patterns:
           - '*'
+  - package-ecosystem: pre-commit
+    directory: '/'
+    schedule:
+      interval: monthly
+    # hook の更新を1つの PR にまとめる
+    groups:
+      pre-commit-hooks:
+        patterns:
+          - '*'
   - package-ecosystem: npm
     directory: '/'
     schedule:

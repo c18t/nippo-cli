@@ -96,7 +96,7 @@ for domain in \
       exit 1
     fi
     echo "Adding $ip for $domain"
-    if ( IFS=$'\n'; echo "${iplist[*]}" ) | grep -qFx "$ip"; then
+    if grep -qFx "$ip" <<< "$(IFS=$'\n'; echo "${iplist[*]}")"; then
       echo "skip: it's already added"
     else
       ipset add allowed-domains "$ip"

@@ -1,5 +1,10 @@
 exclude: ^(.claude/commands/openspec/.*|.github/pull_request_template.md|.scaffdog/.*.md|badges/.*)$
 
+# 指定しないと、ホーム以下の Node（mise など）は使われず、最新の Node が別に取得される。
+# その取得は、最新がアルファ版だと、mise の pre-commit 4.7.0 では失敗する
+default_language_version:
+  node: system
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -42,7 +47,7 @@ repos:
       - id: actionlint-system
 
   - repo: https://github.com/golangci/golangci-lint
-    rev: v2.6.2
+    rev: v2.16.0
     hooks:
       # - id: golangci-lint-config-verify
       - id: golangci-lint
