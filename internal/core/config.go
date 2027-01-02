@@ -12,6 +12,12 @@ import (
 	"github.com/spf13/viper"
 )
 
+// Cfg is the configuration shared by the whole application.
+//
+// It is a global instead of a DI service because it can be loaded only after
+// Cobra has parsed the --config flag. The DI services are created before that,
+// in the init functions of the cmd package. For the same reason, read Cfg when
+// a method runs: do not read it in a constructor or keep it in a field.
 var Cfg *Config
 
 // ErrConfigNotFound is returned when the configuration file does not exist.

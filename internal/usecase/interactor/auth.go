@@ -195,7 +195,10 @@ func setupCallbackServer(port int, expectedState string, codeChan chan string, e
 
 // getTokenFromWeb requests a token from the web, then returns the retrieved token.
 func (u *authInteractor) getTokenFromWeb(config *oauth2.Config, output *port.AuthUseCaseOutputData) (*oauth2.Token, error) {
-	// Try ports 21660-21669 to find an available one
+	// Try ports 21660-21669 to find an available one. The callback port does not
+	// have to be fixed, because Google accepts any port in the loopback redirect
+	// of a desktop app. This also lets several terminals authenticate at once.
+	// See https://developers.google.com/identity/protocols/oauth2/native-app
 	const basePort = 21660
 	const maxAttempts = 10
 

@@ -2,7 +2,6 @@
 # See: https://github.com/DavidAnson/markdownlint-cli2
 
 ignores:
-  - '.claude/commands/openspec/**'
   - '.github/pull_request_template.md'
   - '.scaffdog/*.md'
   - 'dist/**'

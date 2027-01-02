@@ -122,6 +122,9 @@ func ResolvePath(path, baseDir string) string {
 
 // IsUnderGitRepo checks if the given path is inside a git repository
 // by traversing parent directories looking for .git directory.
+//
+// It does not run git, so that the check also works where git is not installed.
+// In return, it misses worktrees and submodules, where .git is a file.
 func IsUnderGitRepo(path string) bool {
 	absPath, err := filepath.Abs(path)
 	if err != nil {
