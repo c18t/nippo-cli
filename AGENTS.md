@@ -39,27 +39,50 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 ## Development Environment
 
-This project uses Dev Containers (Codespaces or VS Code). All development tools
-are managed via [mise](https://mise.jdx.dev/).
+All development tools are managed via [mise](https://mise.jdx.dev/). You can work
+either directly on the host or inside the Dev Container (Codespaces or VS Code).
 
-### container-use
+### Working in a Git Worktree
 
-ALWAYS use ONLY Environments for ANY and ALL file, code, or shell operations—NO
-EXCEPTIONS—even for simple or generic requests.
+Do not change files directly on `main`. Work on a branch in its own git
+worktree, both on the host and inside the Dev Container:
 
-DO NOT install or use the git cli with the environment_run_cmd tool. All
-environment tools will handle git operations for you. Changing ".git" yourself
-will compromise the integrity of your environment.
+- If you are already in a non-`main` worktree, continue there.
+- If you are on `main`, create a worktree before changing any files. If your
+  tools or the user already manage worktrees, follow that instead:
 
-You MUST inform the user how to view your work using
-`container-use log <env_id>` AND `container-use checkout <env_id>`.
-Failure to do this will make your work inaccessible to others.
+  ```bash
+  git worktree add ../<directory> -b <branch> main
+  ```
+
+Run the initial setup below in every new worktree, because `node_modules` is not
+shared between worktrees. `mise trust` in the main checkout also covers its
+worktrees. If neither is trusted, tools started by the pre-commit hook fail with
+"Config files ... are not trusted".
 
 ### Initial Setup
 
 ```bash
 mise trust
 mise run setup    # Installs tools, go modules, and pre-commit hooks
+```
+
+Commits are not checked until the pre-commit hook is installed, and nothing
+warns you about it. Confirm that the hook exists before the first commit:
+
+```bash
+test -f "$(git rev-parse --git-path hooks/pre-commit)" || mise run setup:pre-commit
+```
+
+### Upgrading Go
+
+Update `go` in both `mise.toml` and `go.mod`, then rebuild the `go:` tools.
+mise keeps the binaries built with the old Go, and tools such as `staticcheck`
+and `govulncheck` can fail to analyze code for the new version:
+
+```bash
+mise install
+mise ls --current | awk '$1 ~ /^go:/ { print $1 }' | xargs mise install --force
 ```
 
 ### Essential Commands
@@ -158,6 +181,7 @@ Use scaffdog to generate boilerplate:
 ```bash
 cobra-cli add <command-name>
 scaffdog generate command --answer "name:<command-name>" --answer "usecase:command"
+gofmt -w .
 ```
 
 This generates all layers:

@@ -143,7 +143,7 @@ Refer to `@openspec/AGENTS.md` for detailed workflow.
 ## Important Constraints
 
 - **Go version**: Follow the `go` directive in `go.mod` (toolchain is managed
-  via `.mise.toml`)
+  via `mise.toml`)
 - **DI pattern**: Always use `GetInjector().Clone()` for command-specific
   injectors to maintain scope isolation
 - **Error handling**: Never use `do.MustInvoke` - always use `do.Invoke` with

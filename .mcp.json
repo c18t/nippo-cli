@@ -1,11 +1,5 @@
 {
   "mcpServers": {
-    "container-use": {
-      "type": "stdio",
-      "command": "container-use",
-      "args": ["stdio"],
-      "env": {}
-    },
     "go": {
       "type": "stdio",
       "command": "npx",

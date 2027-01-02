@@ -4,12 +4,11 @@
 
 [tools]
 # languages
-go = "1.25.12"
-node = "25"
+go = "1.27.5"
+node = "26"
 python = "3"
 
 # tools
-container-use = "latest"
 golangci-lint = "latest"
 golangci-lint-langserver = "latest"
 goreleaser = "latest"
@@ -29,8 +28,7 @@ yamllint = "latest"
 "go:golang.org/x/vuln/cmd/govulncheck" = "latest"
 "go:honnef.co/go/tools/cmd/staticcheck" = "latest"
 "npm:@devcontainers/cli" = "latest"
-"npm:ccmanager" = "latest"
-"ubi:Bearer/bearer" = "latest"
+"github:Bearer/bearer" = "latest"
 
 [tasks.setup]
 description = "Set up (Runs all `setup:*` tasks)"
@@ -39,7 +37,7 @@ depends = ["setup:mise", "setup:go-mod", "setup:pnpm", "setup:claude-mcp", "setu
 [tasks."setup:mise"]
 description = "Install dev dependencies with mise"
 run = "mise install -y"
-sources = ['.mise.toml']
+sources = ['mise.toml']
 
 [tasks."setup:go-mod"]
 description = "Install go modules with go.mod"
@@ -51,7 +49,7 @@ outputs = ['go.sum']
 description = "Set up pnpm packages"
 depends = ["setup:mise"]
 run = "pnpm install"
-sources = ['package.json', 'pnpm-lock.yaml', '.mise.toml']
+sources = ['package.json', 'pnpm-lock.yaml', 'mise.toml']
 outputs = ['node_modules/.pnpm/lock.yaml']
 
 [tasks."setup:claude-mcp"]
@@ -92,18 +90,17 @@ alias = "r"
 run = "goreleaser release --snapshot --clean"
 
 [tasks.devcontainer-up]
-description = "Start devcontainer and run ccmanager with Claude Code"
+description = "Start devcontainer and run Claude Code in it"
 alias = "dev-up"
 run = """
 #!/usr/bin/env -S bash -euo pipefail
 if [ "${DEVCONTAINER:-false}" == "true" ]; then
   # mise run dev-up:claude-code-stop-autoupdates
   mise run dev-up:claude-code-skip-permissions
-  mise run dev-up:ccmanager-worktree-settings
-  # ccmanager
   claude
 else
-  ccmanager --devc-up-command 'devcontainer up --workspace-folder .' --devc-exec-command 'devcontainer exec --workspace-folder . -- claude'
+  devcontainer up --workspace-folder .
+  devcontainer exec --workspace-folder . -- claude
 fi
 """
 
@@ -139,22 +136,4 @@ fi
 TMPFILE=$(mktemp)
 jq '.permissions.defaultMode="bypassPermissions"' ${SETTING} > ${TMPFILE} && mv ${TMPFILE} ${SETTING}
 echo 'made claude code skip permissions'
-"""
-
-[tasks."dev-up:ccmanager-worktree-settings"]
-description = "Set up ccmanager worktree auto-directory settings"
-run = """
-#!/usr/bin/env -S bash -euo pipefail
-if [ "${DEVCONTAINER:-false}" != "true" ]; then
-  echo 'YOU ARE NOT IN DEVCONTAINER. Abort.'
-  exit 1
-fi
-SETTING=~/.config/ccmanager/config.json
-if [ ! -e ${SETTING} ]; then
-  ccmanager --help 2>&1 >/dev/null
-fi
-TMPFILE=$(mktemp)
-jq '.worktree.autoDirectory=true|.worktree.autoDirectoryPattern="../{project}-{branch}"' \
-  ${SETTING} > ${TMPFILE} && mv ${TMPFILE} ${SETTING}
-echo 'configured ccmanager worktree auto-directory settings'
 """

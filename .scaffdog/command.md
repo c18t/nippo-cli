@@ -67,17 +67,17 @@ func New{{ command_pascal }}Controller(i do.Injector) ({{ command_pascal }}Contr
 	if err != nil {
 		return nil, err
 	}
-	return &{{ command_snake }}Controller{
+	return &{{ command_camel }}Controller{
 		bus:    bus,
 		params: &{{ command_pascal }}Params{},
 	}, nil
 }
 
-func (c *{{ command_snake }}Controller) Params() *{{ command_pascal }}Params {
+func (c *{{ command_camel }}Controller) Params() *{{ command_pascal }}Params {
 	return c.params
 }
 
-func (c *{{ command_snake }}Controller) Exec(cmd *cobra.Command, args []string) (err error) {
+func (c *{{ command_camel }}Controller) Exec(cmd *cobra.Command, args []string) (err error) {
 	{{ for subcommand in subcommand_list | split ',' -}}
 	{{ prefix := command_pascal + (subcommand | trim | pascal) -}}
 	c.bus.Handle(&port.{{ prefix }}UseCaseInputData{})

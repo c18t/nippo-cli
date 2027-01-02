@@ -207,10 +207,9 @@ support (e.g., Visual Studio Code).
 $ mise tasks
 Name                                 Description
 build                                Build the CLI application
-dev-up:ccmanager-worktree-settings   Set up ccmanager worktree auto-directory settings
 dev-up:claude-code-skip-permissions  Set up claude code to skip permissions
 dev-up:claude-code-stop-autoupdates  Set up claude code to disable auto-updates
-devcontainer-up                      Start devcontainer and run ccmanager with Claude Code
+devcontainer-up                      Start devcontainer and run Claude Code in it
 release                              Build release binaries
 setup                                Set up (Runs all `setup:*` tasks)
 setup:claude-mcp                     Set up Claude Code MCP servers
