@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.16.8](https://github.com/c18t/nippo-cli/compare/v0.16.7...v0.16.8) - 2027-01-02
+
+- fix(setup): port toolchain and worktree fixes from boilerplate-go-cli by @c18t in https://github.com/c18t/nippo-cli/pull/139
+- chore(agents): remove OpenSpec and keep the decisions in code and docs by @c18t in https://github.com/c18t/nippo-cli/pull/146
+- feat(build): pass archive navigation months to templates by @c18t in https://github.com/c18t/nippo-cli/pull/137
+- chore(lint): check all Go code and fix existing findings by @c18t in https://github.com/c18t/nippo-cli/pull/152
+- chore(deps): bump the pre-commit-hooks group with 3 updates by @dependabot[bot] in https://github.com/c18t/nippo-cli/pull/141
+- chore(deps): bump the gomod-minor-patch group across 1 directory with 6 updates by @dependabot[bot] in https://github.com/c18t/nippo-cli/pull/142
+- chore(deps-dev): bump the npm-dev-dependencies group across 1 directory with 4 updates by @dependabot[bot] in https://github.com/c18t/nippo-cli/pull/153
+
 ## [v0.16.7](https://github.com/c18t/nippo-cli/compare/v0.16.6...v0.16.7) - 2026-08-22
 
 - chore(deps): bump go modules, github actions and npm dev dependencies by @c18t in https://github.com/c18t/nippo-cli/pull/129
