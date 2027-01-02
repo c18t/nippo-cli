@@ -1,4 +1,4 @@
-exclude: ^(.claude/commands/openspec/.*|.github/pull_request_template.md|.scaffdog/.*.md|badges/.*)$
+exclude: ^(.github/pull_request_template.md|.scaffdog/.*.md|badges/.*)$
 
 # 指定しないと、ホーム以下の Node（mise など）は使われず、最新の Node が別に取得される。
 # その取得は、最新がアルファ版だと、mise の pre-commit 4.7.0 では失敗する

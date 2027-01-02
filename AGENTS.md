@@ -3,39 +3,16 @@
 This file provides guidance to AI assistants (Claude Code and other agents) when
 working with code in this repository.
 
-> **For comprehensive project context**, see `openspec/project.md` which
-> contains detailed information about:
->
-> - Project purpose and goals
-> - Complete tech stack and dependencies
-> - Architecture patterns and conventions
-> - Testing strategy and constraints
-> - Domain context and external dependencies
-
 This file focuses on **practical commands and development workflows**.
 
-<!-- OPENSPEC:START -->
+## Project Overview
 
-## OpenSpec Instructions
+nippo-cli powers the author's "nippo" (daily report) workflow. It builds a static
+site from Markdown files in Google Drive and publishes it with the Vercel CLI.
 
-These instructions are for AI assistants working in this project.
-
-Always open `@/openspec/AGENTS.md` when the request:
-
-- Mentions planning or proposals (words like proposal, spec, change, plan)
-- Introduces new capabilities, breaking changes, architecture shifts, or big
-  performance/security work
-- Sounds ambiguous and you need the authoritative spec before coding
-
-Use `@/openspec/AGENTS.md` to learn:
-
-- How to create and apply change proposals
-- Spec format and conventions
-- Project structure and guidelines
-
-Keep this managed block so 'openspec update' can refresh the instructions.
-
-<!-- OPENSPEC:END -->
+- The site templates and static assets come from
+  [c18t/nippo](https://github.com/c18t/nippo). `init` and `update` download them.
+- Only `format` writes to Google Drive. `build` must not change the source files.
 
 ## Development Environment
 
@@ -147,8 +124,8 @@ mise run release  # Build release binaries with goreleaser (snapshot mode)
 
 ## Architecture
 
-This is a Clean Architecture CLI boilerplate using Cobra for command handling
-and samber/do for dependency injection.
+This is a Clean Architecture CLI using Cobra for command handling and samber/do
+for dependency injection.
 
 ### Layer Structure
 
@@ -158,7 +135,13 @@ cmd/                    # Cobra command definitions
 internal/
   ├── adapter/
   │   ├── controller/   # Adapts Cobra commands to use cases
+  │   ├── gateway/      # Access to Google Drive and local files
   │   └── presenter/    # Formats use case output
+  ├── domain/
+  │   ├── model/        # Nippo, calendar, and front-matter
+  │   ├── repository/   # Repository interfaces
+  │   ├── service/      # Domain service interfaces
+  │   └── logic/        # Implementations of repository/ and service/
   ├── usecase/
   │   ├── port/         # Use case interfaces and DTOs
   │   └── interactor/   # Use case implementations
@@ -221,6 +204,13 @@ var InjectorCommand = do.New(BasePackage, CommandPackage)
 Base services go in `internal/inject/container.go` using the `BasePackage`
 pattern. All services use `do.Lazy()` for lazy initialization.
 
+In constructors, resolve dependencies with `do.Invoke` and return the error. Do
+not use `do.MustInvoke`, which panics. Every constructor takes a `do.Injector`
+because `do.Lazy()` requires it; name the parameter `_` when it is not used.
+
+The configuration is not a DI service. See the comment on `Cfg` in
+`internal/core/config.go`.
+
 For testing, use `inject.NewTestInjector()` to create test injectors with mock
 services:
 
@@ -239,6 +229,12 @@ injector := inject.NewTestInjector(&inject.TestBasePackageOptions{
 - **Controller Params**: Struct to hold command flags/parameters
 - **Cobra Integration**: Controllers implement `core.Controller` interface
   with `Exec(cmd, args) error` method
+
+## Git Workflow
+
+- **Commits**: Conventional Commits, `type(scope): description`. Write the title
+  in English (about 80 characters) and the body in Japanese.
+- **Pull requests**: Fill in `.github/pull_request_template.md`.
 
 ## Build Configuration
 

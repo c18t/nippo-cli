@@ -114,6 +114,7 @@ func (g *driveFileProvider) getFileService() (*drive.FilesService, error) {
 		return g.fs, nil
 	}
 
+	// Do not create the data directory here. That is the job of init and auth.
 	dataDir := core.Cfg.GetDataDir()
 	tok, err := g.tokenFromFile(dataDir, filepath.Join(dataDir, "token.json"))
 	if err != nil {

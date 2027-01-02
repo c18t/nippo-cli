@@ -88,7 +88,8 @@ func (u *formatCommandInteractor) Handle(input *port.FormatCommandUseCaseInputDa
 	// Show summary
 	u.presenter.Summary(successCount, noChangeCount, failedCount, updatedFiles, failedFiles)
 
-	// Only update timestamp if no failures
+	// Only update timestamp if no failures, so that the next run fetches the
+	// failed files again
 	if !hasFailure {
 		core.Cfg.LastFormatTimestamp = time.Now()
 		if err := core.Cfg.SaveConfig(); err != nil {
