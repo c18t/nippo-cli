@@ -205,6 +205,8 @@ type mockFormatCommandPresenter struct {
 	completeCalled         bool
 	suspendCalled          bool
 	formatCancelledReturns bool
+	cancelAfterFirst       bool
+	summary                presenter.FormatSummary
 }
 
 func (m *mockFormatCommandPresenter) Progress(output *port.FormatCommandUseCaseOutputData) {
@@ -221,6 +223,9 @@ func (m *mockFormatCommandPresenter) StartFormatProgress(total int) {
 
 func (m *mockFormatCommandPresenter) UpdateFormatProgress(result *port.FormatCommandUseCaseOutputData) {
 	m.updateFormatCalled = true
+	if m.cancelAfterFirst {
+		m.formatCancelledReturns = true
+	}
 }
 
 func (m *mockFormatCommandPresenter) StopFormatProgress() {
@@ -231,7 +236,8 @@ func (m *mockFormatCommandPresenter) IsFormatCancelled() bool {
 	return m.formatCancelledReturns
 }
 
-func (m *mockFormatCommandPresenter) Summary(successCount, noChangeCount, failedCount int, updated, failed []presenter.FileInfo) {
+func (m *mockFormatCommandPresenter) Summary(summary presenter.FormatSummary) {
+	m.summary = summary
 	m.summaryCalled = true
 }
 
@@ -332,6 +338,7 @@ func (m *mockLocalNippoQuery) Load(nippo *model.Nippo) error {
 }
 
 type mockRemoteNippoQuery struct {
+	listedAt    time.Time
 	nippos      []model.Nippo
 	listErr     error
 	downloadErr error
@@ -339,6 +346,7 @@ type mockRemoteNippoQuery struct {
 }
 
 func (m *mockRemoteNippoQuery) List(param *repository.QueryListParam, option *repository.QueryListOption) ([]model.Nippo, error) {
+	m.listedAt = time.Now()
 	return m.nippos, m.listErr
 }
 
@@ -759,8 +767,15 @@ func TestFormatCommandInteractor_Handle_WithFiles(t *testing.T) {
 	})
 
 	i, _ := interactor.NewFormatCommandInteractor(injector)
+	start := time.Now()
 	i.Handle(&port.FormatCommandUseCaseInputData{})
 
+	if got := core.Cfg.LastFormatTimestamp; got.Before(start) || got.After(mockRemoteQuery.listedAt) {
+		t.Errorf("last format timestamp %v should be between %v and List at %v", got, start, mockRemoteQuery.listedAt)
+	}
+	if _, err := os.Stat(core.GetConfigFilePath()); err != nil {
+		t.Errorf("format did not save config: %v", err)
+	}
 	if !mockPres.startFormatCalled {
 		t.Error("StartFormatProgress() was not called")
 	}
@@ -787,6 +802,8 @@ func TestFormatCommandInteractor_Handle_Cancelled(t *testing.T) {
 
 	mockRemoteQuery := &mockRemoteNippoQuery{nippos: []model.Nippo{nippo}}
 	mockPres := &mockFormatCommandPresenter{formatCancelledReturns: true}
+	previous := time.Now().Add(-24 * time.Hour)
+	core.Cfg.LastFormatTimestamp = previous
 
 	injector := inject.NewTestInjector(&inject.TestBasePackageOptions{
 		RemoteNippoQuery:       mockRemoteQuery,
@@ -798,6 +815,41 @@ func TestFormatCommandInteractor_Handle_Cancelled(t *testing.T) {
 
 	if !mockPres.summaryCalled {
 		t.Error("Summary() was not called after cancellation")
+	}
+	if !core.Cfg.LastFormatTimestamp.Equal(previous) {
+		t.Error("format advanced the timestamp after cancellation")
+	}
+}
+
+func TestFormatCommandInteractor_Handle_CancelledAfterFirstFile(t *testing.T) {
+	for _, remaining := range []int{0, 1} {
+		t.Run(fmt.Sprintf("%d remaining", remaining), func(t *testing.T) {
+			env := core.SetupTestEnv(t)
+			defer env.Cleanup()
+
+			core.Cfg.Project.DriveFolderId = "test-folder-id"
+			previous := time.Now().Add(-24 * time.Hour)
+			core.Cfg.LastFormatTimestamp = previous
+			files := []model.Nippo{
+				{Content: []byte("# First"), RemoteFile: &drive.File{Id: "1", Name: "2024-01-15.md"}},
+				{Content: []byte("# Second"), RemoteFile: &drive.File{Id: "2", Name: "2024-01-16.md"}},
+			}
+			mockPres := &mockFormatCommandPresenter{cancelAfterFirst: true}
+			injector := inject.NewTestInjector(&inject.TestBasePackageOptions{
+				RemoteNippoQuery:       &mockRemoteNippoQuery{nippos: files[:1+remaining]},
+				FormatCommandPresenter: mockPres,
+			})
+
+			i, _ := interactor.NewFormatCommandInteractor(injector)
+			i.Handle(&port.FormatCommandUseCaseInputData{})
+
+			if got := mockPres.summary; !got.Cancelled || got.Remaining != remaining || len(got.UpdatedFiles) != 1 {
+				t.Errorf("unexpected summary after cancellation: %+v", got)
+			}
+			if !core.Cfg.LastFormatTimestamp.Equal(previous) {
+				t.Error("format advanced the timestamp after processing one file and cancelling")
+			}
+		})
 	}
 }
 
@@ -1248,6 +1300,8 @@ func TestFormatCommandInteractor_Handle_UpdateError(t *testing.T) {
 		RemoteFile: &drive.File{Id: "file1", Name: "2024-01-15.md", CreatedTime: "2024-01-15T10:00:00Z", ModifiedTime: "2024-01-15T10:00:00Z"},
 	}
 
+	previous := time.Now().Add(-24 * time.Hour)
+	core.Cfg.LastFormatTimestamp = previous
 	mockRemoteQuery := &mockRemoteNippoQuery{
 		nippos:    []model.Nippo{nippo},
 		updateErr: fmt.Errorf("update failed"),
@@ -1264,6 +1318,9 @@ func TestFormatCommandInteractor_Handle_UpdateError(t *testing.T) {
 
 	if !mockPres.summaryCalled {
 		t.Error("Summary() was not called")
+	}
+	if !core.Cfg.LastFormatTimestamp.Equal(previous) {
+		t.Error("format advanced the timestamp after an update failure")
 	}
 }
 

@@ -37,7 +37,8 @@ func (u *formatCommandInteractor) Handle(input *port.FormatCommandUseCaseInputDa
 	// Show progress while fetching file list
 	u.presenter.Progress(&port.FormatCommandUseCaseOutputData{Message: "Fetching file list from Google Drive..."})
 
-	// Fetch files updated since last format timestamp
+	// Edits made while listing or processing files must be picked up on the next run.
+	startedAt := time.Now()
 	nippoList, err := u.fetchFiles()
 	if err != nil {
 		u.presenter.Suspend(err)
@@ -51,10 +52,7 @@ func (u *formatCommandInteractor) Handle(input *port.FormatCommandUseCaseInputDa
 		return
 	}
 
-	// Track results
-	var successCount, noChangeCount, failedCount int
-	var updatedFiles, failedFiles []presenter.FileInfo
-	hasFailure := false
+	summary := presenter.FormatSummary{Remaining: len(nippoList)}
 
 	// Start format progress TUI
 	u.presenter.StartFormatProgress(len(nippoList))
@@ -68,30 +66,26 @@ func (u *formatCommandInteractor) Handle(input *port.FormatCommandUseCaseInputDa
 
 		result := u.processFile(&nippoList[i])
 		u.presenter.UpdateFormatProgress(result)
+		summary.Remaining--
 
 		switch result.Status {
 		case port.FormatFileStatusSuccess:
-			successCount++
-			updatedFiles = append(updatedFiles, presenter.FileInfo{Name: result.Filename, Id: result.FileId})
+			summary.UpdatedFiles = append(summary.UpdatedFiles, presenter.FileInfo{Name: result.Filename, Id: result.FileId})
 		case port.FormatFileStatusNoChange:
-			noChangeCount++
+			summary.Unchanged++
 		case port.FormatFileStatusFailed:
-			failedCount++
-			failedFiles = append(failedFiles, presenter.FileInfo{Name: result.Filename, Id: result.FileId})
-			hasFailure = true
+			summary.FailedFiles = append(summary.FailedFiles, presenter.FileInfo{Name: result.Filename, Id: result.FileId})
 		}
 	}
 
-	// Stop format progress TUI
+	// Stop waits for the TUI, including cancellation during the last file.
 	u.presenter.StopFormatProgress()
+	summary.Cancelled = summary.Remaining > 0 || u.presenter.IsFormatCancelled()
+	u.presenter.Summary(summary)
 
-	// Show summary
-	u.presenter.Summary(successCount, noChangeCount, failedCount, updatedFiles, failedFiles)
-
-	// Only update timestamp if no failures, so that the next run fetches the
-	// failed files again
-	if !hasFailure {
-		core.Cfg.LastFormatTimestamp = time.Now()
+	// Keep the previous timestamp so failed or unprocessed files are retried.
+	if !summary.Cancelled && len(summary.FailedFiles) == 0 {
+		core.Cfg.LastFormatTimestamp = startedAt
 		if err := core.Cfg.SaveConfig(); err != nil {
 			u.presenter.Suspend(err)
 			return

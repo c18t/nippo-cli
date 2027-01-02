@@ -1,6 +1,7 @@
 package presenter
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/c18t/nippo-cli/internal/adapter/presenter/view"
@@ -352,11 +353,17 @@ func TestFormatCommandPresenter_Summary(t *testing.T) {
 
 	p, _ := NewFormatCommandPresenter(injector)
 
-	updated := []FileInfo{{Name: "file1.md", Id: "123"}}
-	failed := []FileInfo{}
+	summary := FormatSummary{UpdatedFiles: []FileInfo{{Name: "file1.md", Id: "123"}}}
+	p.Summary(summary)
+	if line := summary.resultLine(); !strings.HasPrefix(line, "Format complete:") || strings.Contains(line, "remaining") {
+		t.Errorf("unexpected completion summary: %s", line)
+	}
 
-	// Just verify it doesn't panic
-	p.Summary(1, 0, 0, updated, failed)
+	summary.Cancelled = true
+	summary.Remaining = 2
+	if line := summary.resultLine(); !strings.HasPrefix(line, "Format cancelled:") || !strings.HasSuffix(line, "2 remaining") {
+		t.Errorf("unexpected cancellation summary: %s", line)
+	}
 }
 
 func TestConvertStatus(t *testing.T) {
