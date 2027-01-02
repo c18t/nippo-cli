@@ -206,3 +206,38 @@ func TestCalenderDay_SingleDigit(t *testing.T) {
 		t.Errorf("String() = %q, want %q", result, expected)
 	}
 }
+
+func TestNewCalenderYearMonths(t *testing.T) {
+	nippoList := []Nippo{
+		{Date: NewNippoDate("2024-03-02.md")},
+		{Date: NewNippoDate("2023-12-31.md")},
+		{Date: NewNippoDate("2024-03-01.md")},
+		{Date: NewNippoDate("2024-01-15.md")},
+	}
+
+	months, err := NewCalenderYearMonths(nippoList)
+	if err != nil {
+		t.Fatalf("NewCalenderYearMonths() error = %v", err)
+	}
+
+	// Sorted across the year boundary, deduplicated, and without 2024-02
+	want := []string{"202312", "202401", "202403"}
+	if len(months) != len(want) {
+		t.Fatalf("got %v, want %v", months, want)
+	}
+	for i := range want {
+		if months[i].PathString() != want[i] {
+			t.Errorf("months[%d] = %q, want %q", i, months[i].PathString(), want[i])
+		}
+	}
+}
+
+func TestNewCalenderYearMonths_Empty(t *testing.T) {
+	months, err := NewCalenderYearMonths(nil)
+	if err != nil {
+		t.Fatalf("NewCalenderYearMonths() error = %v", err)
+	}
+	if len(months) != 0 {
+		t.Errorf("got %v, want empty", months)
+	}
+}
