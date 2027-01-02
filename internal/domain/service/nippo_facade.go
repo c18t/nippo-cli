@@ -29,6 +29,7 @@ type NippoFacadeRequest struct {
 	Option  *repository.QueryListOption
 	Content []model.Nippo
 }
+
 // ProgressCallback is called for each file processed during download/cache operations.
 // Returns true to continue, false to cancel the operation.
 type ProgressCallback func(filename string, fileId string, current int, total int) bool

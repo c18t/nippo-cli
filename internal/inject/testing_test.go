@@ -33,10 +33,10 @@ type mockDriveFileProvider struct{}
 func (m *mockDriveFileProvider) List(param *repository.QueryListParam) (*drive.FileList, error) {
 	return nil, nil
 }
-func (m *mockDriveFileProvider) Download(id string) ([]byte, error)    { return nil, nil }
+func (m *mockDriveFileProvider) Download(id string) ([]byte, error)         { return nil, nil }
 func (m *mockDriveFileProvider) Update(fileId string, content []byte) error { return nil }
-func (m *mockDriveFileProvider) Shutdown() error                       { return nil }
-func (m *mockDriveFileProvider) HealthCheck() error                    { return nil }
+func (m *mockDriveFileProvider) Shutdown() error                            { return nil }
+func (m *mockDriveFileProvider) HealthCheck() error                         { return nil }
 
 type mockLocalFileProvider struct{}
 

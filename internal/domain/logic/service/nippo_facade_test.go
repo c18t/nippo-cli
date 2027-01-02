@@ -12,10 +12,10 @@ import (
 
 // Mock implementations
 type mockRemoteNippoQuery struct {
-	nippos    []model.Nippo
-	listErr   error
+	nippos      []model.Nippo
+	listErr     error
 	downloadErr error
-	updateErr error
+	updateErr   error
 }
 
 func (m *mockRemoteNippoQuery) List(param *repository.QueryListParam, option *repository.QueryListOption) ([]model.Nippo, error) {

@@ -107,8 +107,8 @@ func TestDriveFileProvider_queryBuilder(t *testing.T) {
 			contains: []string{"'folder1'", "'folder2'"},
 		},
 		{
-			name: "empty param",
-			param: &repository.QueryListParam{},
+			name:     "empty param",
+			param:    &repository.QueryListParam{},
 			contains: []string{"trashed != true"},
 		},
 	}

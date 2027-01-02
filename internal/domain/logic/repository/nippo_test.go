@@ -15,11 +15,11 @@ import (
 
 // Mock implementations
 type mockDriveFileProvider struct {
-	files     []*drive.File
-	listErr   error
-	content   []byte
+	files       []*drive.File
+	listErr     error
+	content     []byte
 	downloadErr error
-	updateErr error
+	updateErr   error
 }
 
 func (m *mockDriveFileProvider) List(param *repository.QueryListParam) (*drive.FileList, error) {
@@ -40,7 +40,7 @@ func (m *mockDriveFileProvider) Update(fileId string, content []byte) error {
 	return m.updateErr
 }
 
-func (m *mockDriveFileProvider) Shutdown() error { return nil }
+func (m *mockDriveFileProvider) Shutdown() error    { return nil }
 func (m *mockDriveFileProvider) HealthCheck() error { return nil }
 
 type mockLocalFileProvider struct {
